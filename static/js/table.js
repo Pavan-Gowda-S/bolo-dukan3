@@ -738,5 +738,53 @@
     BD.busy(btn, false);
   };
 
+  // Voqalize real-time UI Action handlers (Phase 3)
+  window.BoloVoqalizeHandlers = {
+    FilterMenu: (d) => {
+      setTab("menu");
+      const ids = new Set((d.item_ids || []).map(Number));
+      document.querySelectorAll("[data-item-id], .dish-card, .mcard").forEach(el => {
+        const id = Number(el.dataset.itemId || el.dataset.id || 0);
+        const match = ids.size ? ids.has(id) : true;
+        el.style.outline = match && ids.size ? "2px solid #ff9f1c" : "";
+        el.style.opacity = !ids.size || match ? "1" : "0.45";
+      });
+      if (ids.size) {
+        const firstId = [...ids][0];
+        const firstEl = document.querySelector(`[data-item-id="${firstId}"], [data-id="${firstId}"]`);
+        if (firstEl) firstEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      BD.toast(`Kavya highlighted ${ids.size || "matching"} dish(es).`, "info");
+    },
+    SetCartItem: (d) => {
+      const id = Number(d.item_id);
+      const q = Math.max(0, Math.min(20, Number(d.quantity || 1)));
+      if (!id) return;
+      if (preview || !sess || sess.status !== "OPEN") {
+        BD.toast("Ordering opens once the waiter confirms your table.", "info");
+        return;
+      }
+      if (!menuById.has(id)) {
+        BD.toast(`Could not find menu item #${id}.`, "bad");
+        return;
+      }
+      q ? cart.set(id, q) : cart.delete(id);
+      saveCart(); refreshItem(id); updateCartBar(); renderCartSheet();
+      const cb = $("cartBar");
+      if (cb) { cb.classList.add("show"); }
+      const cnt = $("cartCount");
+      if (cnt) { cnt.classList.remove("bump"); void cnt.offsetWidth; cnt.classList.add("bump"); }
+      BD.buzz(12);
+      BD.toast(`✅ Added ${q} × ${d.item_name} (₹${d.unit_price_inr}) to cart`, "ok");
+    },
+    OpenCart: () => { renderCartSheet(); openSheet("cartSheet"); },
+    OpenBillSplit: () => { closeSheets(); setTab("bill"); BD.toast("Opened verified bill split.", "info"); },
+    OpenPayment: () => { closeSheets(); setTab("bill"); BD.toast("Opened verified bill & UPI checkout.", "info"); },
+    LaunchGame: () => { closeSheets(); setTab("games"); BD.toast("Opened table games!", "ok"); },
+    ShowSafetyNotice: (d) => {
+      BD.toast(`🛡️ ${d.reason || "Prices are locked to verified restaurant records."}`, "bad", 5000);
+    },
+  };
+
   boot();
 })();

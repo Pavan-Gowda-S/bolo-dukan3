@@ -152,6 +152,19 @@ AGENT37_BASE_INSTANCE_ID = os.getenv("AGENT37_BASE_INSTANCE_ID", "").strip()
 ADAL_ENABLED = _flag("ADAL_ENABLED", False)
 ADAL_WORKSPACE = os.getenv("ADAL_WORKSPACE", str(BASE_DIR)).strip()
 
+# Voqalize In-App Voice & Avatar Agent
+FEATURE_VOQALIZE = _flag("FEATURE_VOQALIZE", True)
+VOQALIZE_AGENT_ID = os.getenv("VOQALIZE_AGENT_ID", "").strip()
+VOQALIZE_PUBLISHABLE_KEY = os.getenv("VOQALIZE_PUBLISHABLE_KEY", "").strip()
+VOQALIZE_SECRET_KEY = os.getenv("VOQALIZE_SECRET_KEY", "").strip()
+VOQALIZE_CORTEX_URL = os.getenv("VOQALIZE_CORTEX_URL", "wss://cortex.prod.voqalize.com/agent").strip()
+VOQALIZE_AVATAR_CHARACTER = os.getenv("VOQALIZE_AVATAR_CHARACTER", "kavya").strip()
+VOQALIZE_VOICE_ID = os.getenv("VOQALIZE_VOICE_ID", "aurivox-1/kavya").strip()
+VOQALIZE_STT_MODEL = os.getenv("VOQALIZE_STT_MODEL", "audira-multi").strip()
+VOQALIZE_STT_LANGUAGES = [
+    x.strip() for x in os.getenv("VOQALIZE_STT_LANGUAGES", "kn,hi,en").split(",") if x.strip()
+]
+
 
 def gemini_ready() -> bool:
     return bool(GEMINI_API_KEY)
@@ -193,6 +206,10 @@ def adal_ready() -> bool:
     return bool(ADAL_ENABLED)
 
 
+def voqalize_ready() -> bool:
+    return bool(FEATURE_VOQALIZE and VOQALIZE_AGENT_ID and VOQALIZE_PUBLISHABLE_KEY)
+
+
 def integration_status() -> dict:
     return {
         "finch": {"ready": finch_ready(), "mode": "skills+minitools" if finch_ready() else "off"},
@@ -200,6 +217,7 @@ def integration_status() -> dict:
         "lyzr": {"ready": lyzr_ready(), "mode": "studio-v3" if lyzr_ready() else "local-rag-rai"},
         "adal": {"ready": adal_ready(), "mode": "sdk-policy" if adal_ready() else "confirm-gate"},
         "agent37": {"ready": agent37_ready(), "mode": "sandbox+hermes" if agent37_ready() else "local-sla"},
+        "voqalize": {"ready": voqalize_ready(), "mode": "self-hosted-cortex" if voqalize_ready() else "off"},
     }
 
 
@@ -244,6 +262,7 @@ def features() -> dict:
         "relay": FEATURE_RELAY and bool(RELAY_WEBHOOK_URL),
         "daily_report": FEATURE_DAILY_REPORT,
         "agent_mesh": FEATURE_AGENT_MESH,
+        "voqalize": voqalize_ready(),
         "sponsors": sponsor_status() if FEATURE_AGENT_MESH else None,
         "online_payment": cashfree_ready(),
         "ai_provider": ai_provider(),

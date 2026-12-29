@@ -1,0 +1,4 @@
+# Cloud / Voqalize self-hosted Cortex Brain dependency.
+# Kept separate from requirements.txt so local Windows Smart App Control
+# installs remain 100% pure-Python when running without the Cortex daemon.
+voqalize-agent-sdk==0.18.0

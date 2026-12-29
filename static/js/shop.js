@@ -272,5 +272,21 @@
     load();
   }
 
+  // Voqalize 3D Supermarket Action handlers (Phase 3)
+  window.BoloVoqalizeHandlers = {
+    PointAisle3D: (d) => {
+      const name = String(d.product_name || "").toLowerCase();
+      const list = (S && S.items) ? S.items : (S && S.byId ? [...S.byId.values()] : []);
+      const hit = list.find(p => p.name && p.name.toLowerCase().includes(name)) || list[0];
+      if (hit) {
+        showMap(hit);
+        BD.toast(`Kavya is pointing to ${hit.name} (${d.aisle_id || hit.category})`, "ok");
+      } else {
+        BD.toast(`${d.product_name || "Item"} is in ${d.aisle_id || "Store"}`, "info");
+      }
+    },
+    ShowSafetyNotice: (d) => BD.toast(`🛡️ ${d.reason || "Prices are locked to store records."}`, "bad", 5000),
+  };
+
   document.addEventListener("DOMContentLoaded", boot);
 })();

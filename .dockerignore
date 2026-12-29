@@ -16,3 +16,8 @@ presentation part ,video/
 agents/.venv/
 agent_config.yaml
 agents/agent_config.yaml
+
+video_demo/
+devpost_gallery/
+*.zip
+*.webm

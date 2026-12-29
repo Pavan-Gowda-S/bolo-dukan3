@@ -415,6 +415,42 @@
     } finally { polling = false; }
   }
   function tickClock() { $("clock").textContent = new Date().toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }); }
+  // Voqalize Owner 3D Floor & Confirmation-Gated Shift Copilot (Phase 4)
+  window.BoloVoqalizeHandlers = {
+    FocusTable3D: (d) => {
+      setView("floor");
+      const num = Number(d.table_number);
+      const t = (data && data.tables || []).find(x => Number(x.number) === num);
+      if (t) openDrawer(t.id);
+      BD.toast(`Focused Table ${num}: ${d.reason || "Owner view"}`, "info", 4000);
+    },
+    ShowShiftSummary: (d) => {
+      BD.toast(d.summary_text || `Revenue: ₹${d.revenue_inr || 0}`, "ok", 6000);
+    },
+    ShowConfirmOp: (d) => {
+      let bar = document.getElementById("vqConfirmBar");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "vqConfirmBar";
+        bar.className = "glass card";
+        bar.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:960;min-width:min(420px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:14px 18px;border:1px solid rgba(255,159,28,.6);box-shadow:0 16px 40px rgba(0,0,0,.6)";
+        document.body.appendChild(bar);
+      }
+      bar.innerHTML = `<span style="font-size:1.4rem">🛡️</span><div class="grow"><b>Confirm Shift Action</b><div class="small muted">${BD.esc(d.label || d.op)}</div></div><button class="btn sm" id="vqOpGo">Confirm</button><button class="btn-ghost sm" id="vqOpNo">Cancel</button>`;
+      bar.querySelector("#vqOpNo").onclick = () => bar.remove();
+      bar.querySelector("#vqOpGo").onclick = async () => {
+        try {
+          await BD.api("/api/adal/ops", { body: { action: "confirm", confirm_token: d.confirm_token } });
+          bar.remove();
+          BD.toast(`Confirmed: ${d.label || d.op}`, "ok");
+          poll(true);
+          if (window.BoloVoqalize) window.BoloVoqalize.sendAppEvent("op_confirmed", { op: d.op, label: d.label });
+        } catch (x) { BD.toast(x.message, "bad"); }
+      };
+    },
+    ShowSafetyNotice: (d) => BD.toast(`🛡️ ${d.reason || "Action blocked by RAI guardrail."}`, "bad", 5000),
+  };
+
   window.BDDashRefresh = () => poll(true);
   tickClock(); setInterval(tickClock, 15000);
   setView(view);

@@ -1,5 +1,7 @@
 ﻿# Secrets: never commit your keys
 .env
+.env.local
+.env.*.local
 agent_config.yaml
 agents/agent_config.yaml
 
@@ -7,12 +9,29 @@ agents/agent_config.yaml
 /data/
 .memorygraph/
 .agent/
+.pytest_cache/
 
 # Python
 .venv/
 venv/
 __pycache__/
 *.py[cod]
+
+# Heavy generated video/archive artifacts (keep scripts & docs only)
+*.mp4
+*.webm
+*.zip
+*.pptx
+bolo dukaan video reduced.mp4
+Bolo_Dukaan_Judges_Pack*.zip
+video_demo/build_*/
+video_demo/clips_*/
+video_demo/audio_*/
+video_demo/*.mp4
+video_demo/*.webm
+presentation part ,video/*.mp4
+presentation part ,video/*.pptx
+presentation part ,video/*.pdf
 
 # OS / editor
 .DS_Store

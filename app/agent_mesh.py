@@ -556,6 +556,23 @@ def agent_skills_index(req: Request):
     return {"skills": list_finch_skills()}
 
 
+@route("GET", "/api/voqalize/config")
+def voqalize_config(req: Request):
+    """Public client configuration for Voqalize WebRTC + Avatar widget (never exposes secret key)."""
+    if not config.voqalize_ready():
+        return {"enabled": False}
+    return {
+        "enabled": True,
+        "agent_id": config.VOQALIZE_AGENT_ID,
+        "publishable_key": config.VOQALIZE_PUBLISHABLE_KEY,
+        "avatar_character": config.VOQALIZE_AVATAR_CHARACTER,
+        "voice_id": config.VOQALIZE_VOICE_ID,
+        "stt_model": config.VOQALIZE_STT_MODEL,
+        "stt_languages": config.VOQALIZE_STT_LANGUAGES,
+        "signal_url": "https://signal.voqalize.com/api/v1/sessions.connect",
+    }
+
+
 @route("GET", "/api/agent-mesh/status")
 def mesh_status(req: Request):
     if not config.FEATURE_AGENT_MESH:
